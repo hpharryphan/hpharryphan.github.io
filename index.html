@@ -127,6 +127,22 @@ summary:focus-visible { outline: 2px solid var(--flag); outline-offset: -2px; }
 .gallery figure { border: 1px solid var(--line); }
 .gallery figure:not(:has(img)) { border: 1px dashed var(--muted); }
 .gallery img.fit { object-fit: contain; background: var(--paper); }
+
+/* Cover photos: show the whole model, with the key number as a caption strip underneath */
+.preview.has-img { display: block; aspect-ratio: auto; background: none; }
+.preview.has-img img { display: block; width: 100%; height: auto; aspect-ratio: 5 / 4; object-fit: cover; object-position: var(--pos, center); }
+.preview.has-img .metric { position: static; display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .9rem; text-align: left; font-size: 1.15rem; padding: .6rem 1.25rem; border: 0; border-top: 1px solid var(--line); }
+.preview.has-img .metric small { display: inline; margin: 0; font-size: .72rem; }
+
+/* Click-to-zoom */
+.preview img, .gallery img { cursor: zoom-in; }
+.preview img:focus-visible, .gallery img:focus-visible { outline: 2px solid var(--flag); outline-offset: -2px; }
+#lightbox { border: 0; padding: 0; margin: 0; background: transparent; width: 100vw; height: 100vh; max-width: 100vw; max-height: 100vh; cursor: zoom-out; }
+#lightbox[open] { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+#lightbox::backdrop { background: rgba(6, 12, 18, .92); }
+#lightbox img { max-width: 94vw; max-height: 82vh; object-fit: contain; background: #fff; }
+#lightbox p { color: #e6ecf1; font: 400 .85rem var(--mono); margin: .8rem 1rem 0; text-align: center; }
+.lb-close { position: absolute; top: 1rem; right: 1.25rem; width: 2.5rem; height: 2.5rem; font-size: 1.8rem; line-height: 1; background: none; color: #e6ecf1; border: 1px solid #e6ecf1; border-radius: 2px; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -217,7 +233,7 @@ summary:focus-visible { outline: 2px solid var(--flag); outline-offset: -2px; }
         </article>
 
         <article class="sheet">
-          <div class="preview has-img"><img src="base_model.png" alt="CAD model of the combat robot base" onerror="this.parentElement.classList.remove('has-img');this.remove()"><div class="metric">1 lb<small>antweight combat robot</small></div></div>
+          <div class="preview has-img"><img src="base_model.png" style="--pos: 52% 45%" alt="CAD model of the combat robot base" onerror="this.parentElement.classList.remove('has-img');this.remove()"><div class="metric">1 lb<small>antweight combat robot</small></div></div>
           <div class="body">
             <h3>Antweight Combat Robot</h3>
             <p>A 1 lb combat robot designed, built, and FEA-validated from the ground up.</p>
@@ -309,5 +325,34 @@ summary:focus-visible { outline: 2px solid var(--flag); outline-offset: -2px; }
   </div>
 </footer>
 
+
+<dialog id="lightbox" aria-label="Image viewer">
+  <button type="button" class="lb-close" aria-label="Close image">&times;</button>
+  <img alt="">
+  <p></p>
+</dialog>
+<script>
+(function () {
+  var box = document.getElementById("lightbox");
+  if (!box || !box.showModal) return;
+  var big = box.querySelector("img"), cap = box.querySelector("p");
+  function open(img) {
+    big.src = img.currentSrc || img.src;
+    big.alt = img.alt;
+    cap.textContent = img.alt;
+    box.showModal();
+  }
+  document.querySelectorAll(".preview img, .gallery img").forEach(function (img) {
+    img.tabIndex = 0;
+    img.setAttribute("role", "button");
+    img.setAttribute("aria-label", "View full image: " + img.alt);
+    img.addEventListener("click", function () { open(img); });
+    img.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(img); }
+    });
+  });
+  box.addEventListener("click", function () { box.close(); });
+})();
+</script>
 </body>
 </html>
